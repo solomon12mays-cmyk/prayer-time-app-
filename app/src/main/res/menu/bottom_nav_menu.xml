@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_alarms"
+        android:title="ጸሎት"
+        android:icon="@android:drawable/ic_lock_idle_alarm" />
+    <item
+        android:id="@+id/nav_settings"
+        android:title="ቅንብር"
+        android:icon="@android:drawable/ic_menu_preferences" />
+    <item
+        android:id="@+id/nav_about"
+        android:title="ስለ እኛ"
+        android:icon="@android:drawable/ic_menu_info_details" />
+</menu>

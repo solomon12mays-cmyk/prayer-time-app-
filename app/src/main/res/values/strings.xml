@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">Tselot 7 Prayer</string>
+    <string name="prayer_time">የጸሎት ሰዓት</string>
+    <string name="stop_alarm">አቁም (Stop)</string>
+    <string name="prayer_desc">ጸሎት መግለጫ</string>
+</resources>

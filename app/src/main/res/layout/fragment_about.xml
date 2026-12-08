@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="32dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ስለ አፕሊኬሽኑ (About)"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#2E7D32"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ይህ አፕ በእግዚአብብሄር እርዳታ ለጸሎት ሰዓት ያተጋን ዘንድ አንድ ወንድሜ ዲያቆን እንደምሳሌ ሆኖኝ በኖርማል ኡዲዮ ድምጽ ይጠቀመው ነበር እኔም ይህንን አይቼ በመገረም ለምን ራሱን የቻለ አፕ አይሆንም ብዬ አስቤ አዘጋጅቼዋለሁ ስለሁሉም እግዚአብሔር ይመስገን!!"
+            android:textSize="18sp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:lineSpacingExtra="6dp"
+            android:layout_marginBottom="32dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ያግኙን (Contact)"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#2E7D32"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ምናልባት አስተያየት ካለ የሚሻሻል፣የሚሰራላቸው ካለ እነሱ በፈለጉት መጠን ከታች ባሉት አድራሻዎች ያግኙን፦"
+            android:textSize="16sp"
+            android:textColor="?android:attr/textColorSecondary"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ሰሎሞን አለማየሁ (Solomon Alemayehu)"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="0929172178"
+            android:textSize="18sp"
+            android:textColor="#1976D2"
+            android:autoLink="phone"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="solomon12mays@gmail.com"
+            android:textSize="18sp"
+            android:textColor="#1976D2"
+            android:autoLink="email"
+            android:layout_marginBottom="32dp" />
+
+        <Button
+            android:id="@+id/btnCopyright"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="የባለቤትነት መብት (Copyright Info)"
+            android:backgroundTint="#424242"
+            android:textColor="#FFFFFF" />
+
+    </LinearLayout>
+</ScrollView>
