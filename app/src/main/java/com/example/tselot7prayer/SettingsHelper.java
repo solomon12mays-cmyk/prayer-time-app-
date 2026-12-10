@@ -21,4 +21,13 @@ public class SettingsHelper {
     public static void setDarkMode(Context context, boolean isDark) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean("dark_mode", isDark).apply();
     }
+
+    public static int getAlarmDuration(Context context) {
+        // Default is 60000 milliseconds (1 minute)
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getInt("alarm_duration", 60000);
+    }
+
+    public static void setAlarmDuration(Context context, int durationMillis) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putInt("alarm_duration", durationMillis).apply();
+    }
 }

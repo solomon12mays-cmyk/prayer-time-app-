@@ -12,7 +12,9 @@ import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.Vibrator;
 import android.os.VibratorManager;
 
@@ -23,6 +25,8 @@ public class AlarmService extends Service {
     private static final String CHANNEL_ID = "PrayerAlarmChannel";
     private MediaPlayer mediaPlayer;
     private Vibrator vibrator;
+    private Handler handler = new Handler(Looper.getMainLooper());
+    private Runnable stopRunnable = this::stopAlarm;
 
     @Override
     public void onCreate() {
@@ -72,33 +76,28 @@ public class AlarmService extends Service {
                 .setPriority(NotificationCompat.PRIORITY_MAX)
                 .setCategory(NotificationCompat.CATEGORY_ALARM)
                 .setFullScreenIntent(pendingIntent, true)
+                .setDeleteIntent(stopPendingIntent) // Stops alarm when swiped away
                 .addAction(R.mipmap.ic_launcher, "አቁም (Stop)", stopPendingIntent)
                 .build();
 
         startForeground(1, notification);
 
-        playAlarmSound(prayerId);
+        playDefaultAlarmSound();
+        
+        // Auto stop after duration
+        int duration = SettingsHelper.getAlarmDuration(this);
+        handler.removeCallbacks(stopRunnable);
+        handler.postDelayed(stopRunnable, duration);
 
         return START_STICKY;
     }
 
-    private int getAudioResId(int prayerId) {
-        switch (prayerId) {
-            case 1: return R.raw.day_6_am;
-            case 2: return R.raw.day_9_am;
-            case 3: return R.raw.night_12_pm;
-            case 4: return R.raw.day_3_pm;
-            case 5: return R.raw.night_11_pm;
-            case 6: return R.raw.night_9_pm;
-            case 7: return R.raw.night_12_am;
-            default: return R.raw.day_6_am;
-        }
-    }
-
-    private void playAlarmSound(int prayerId) {
+    private void playDefaultAlarmSound() {
         try {
-            int audioResId = getAudioResId(prayerId);
-            Uri alarmUri = Uri.parse("android.resource://" + getPackageName() + "/" + audioResId);
+            Uri alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+            if (alarmUri == null) {
+                alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+            }
             
             mediaPlayer = new MediaPlayer();
             mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
@@ -109,7 +108,7 @@ public class AlarmService extends Service {
             mediaPlayer.setLooping(true);
             mediaPlayer.prepare();
             mediaPlayer.start();
-
+            
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 VibratorManager vibratorManager = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
                 if (vibratorManager != null) vibrator = vibratorManager.getDefaultVibrator();
@@ -121,13 +120,13 @@ public class AlarmService extends Service {
                 long[] pattern = {0, 1000, 1000};
                 vibrator.vibrate(pattern, 0);
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     private void stopAlarm() {
+        handler.removeCallbacks(stopRunnable);
         if (mediaPlayer != null) {
             mediaPlayer.stop();
             mediaPlayer.release();
@@ -136,6 +135,10 @@ public class AlarmService extends Service {
         if (vibrator != null) {
             vibrator.cancel();
         }
+        
+        // Broadcast to close RingingActivity if open
+        sendBroadcast(new Intent("com.example.tselot7prayer.ALARM_STOPPED"));
+        
         stopForeground(true);
         stopSelf();
     }

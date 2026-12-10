@@ -3,5 +3,7 @@
     <style name="Base.Theme.Tselot7Prayer" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="android:fontFamily">@font/noto_serif_ethiopic</item>
+        <item name="fontFamily">@font/noto_serif_ethiopic</item>
     </style>
 </resources>
