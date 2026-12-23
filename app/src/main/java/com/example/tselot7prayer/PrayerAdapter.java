@@ -90,7 +90,7 @@ public class PrayerAdapter extends RecyclerView.Adapter<PrayerAdapter.PrayerView
                 case 2: defaultHour = 9; break;
                 case 3: defaultHour = 12; break;
                 case 4: defaultHour = 15; break;
-                case 5: defaultHour = 18; break;
+                case 5: defaultHour = 17; break;
                 case 6: defaultHour = 21; break;
                 case 7: defaultHour = 0; break;
             }
