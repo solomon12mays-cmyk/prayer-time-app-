@@ -8,6 +8,7 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.media.AudioAttributes;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
@@ -82,7 +83,7 @@ public class AlarmService extends Service {
 
         startForeground(1, notification);
 
-        playDefaultAlarmSound();
+        playAlarmSound(prayerId);
         
         // Auto stop after duration
         int duration = SettingsHelper.getAlarmDuration(this);
@@ -90,6 +91,59 @@ public class AlarmService extends Service {
         handler.postDelayed(stopRunnable, duration);
 
         return START_STICKY;
+    }
+
+    private int getAudioResId(int prayerId) {
+        switch (prayerId) {
+            case 1: return R.raw.day_6_am;
+            case 2: return R.raw.day_9_am;
+            case 3: return R.raw.night_12_pm;
+            case 4: return R.raw.day_3_pm;
+            case 5: return R.raw.night_11_pm;
+            case 6: return R.raw.night_9_pm;
+            case 7: return R.raw.night_12_am;
+            default: return R.raw.day_6_am;
+        }
+    }
+
+    private void playAlarmSound(int prayerId) {
+        try {
+            int audioResId = getAudioResId(prayerId);
+            Uri alarmUri = Uri.parse("android.resource://" + getPackageName() + "/" + audioResId);
+            
+            mediaPlayer = new MediaPlayer();
+            mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build());
+            mediaPlayer.setDataSource(this, alarmUri);
+            
+            // Set Volume based on Settings
+            AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (audioManager != null) {
+                // To apply the selected volume, we rely on the system's Alarm volume which we modify in SettingsFragment.
+                // It automatically takes effect here since we set USAGE_ALARM.
+            }
+            
+            mediaPlayer.setLooping(true);
+            mediaPlayer.prepare();
+            mediaPlayer.start();
+            
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vibratorManager = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                if (vibratorManager != null) vibrator = vibratorManager.getDefaultVibrator();
+            } else {
+                vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            
+            if (vibrator != null) {
+                long[] pattern = {0, 1000, 1000};
+                vibrator.vibrate(pattern, 0);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            playDefaultAlarmSound();
+        }
     }
 
     private void playDefaultAlarmSound() {
@@ -105,6 +159,14 @@ public class AlarmService extends Service {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                     .build());
             mediaPlayer.setDataSource(this, alarmUri);
+            
+            // Set Volume based on Settings
+            AudioManager audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (audioManager != null) {
+                // To apply the selected volume, we rely on the system's Alarm volume which we modify in SettingsFragment.
+                // It automatically takes effect here since we set USAGE_ALARM.
+            }
+            
             mediaPlayer.setLooping(true);
             mediaPlayer.prepare();
             mediaPlayer.start();
