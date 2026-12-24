@@ -9,9 +9,13 @@ import android.util.Log;
 public class PrayerAlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
-            // Reschedule all alarms when device reboots
+        String action = intent.getAction();
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action) || 
+            Intent.ACTION_TIME_CHANGED.equals(action) || 
+            Intent.ACTION_TIMEZONE_CHANGED.equals(action)) {
+            // የስልኩ ሰዓት ወይም TimeZone ሲቀየር አላርሞቹን በአዲሱ (በትክክለኛው) ሰዓት መሠረት እንደገና ያስተካክላል
             AlarmHelper.scheduleAllAlarms(context);
+            Log.d("PrayerAlarmReceiver", "Alarms rescheduled due to system time/boot event: " + action);
             return;
         }
 

@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.AlarmManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -28,6 +29,8 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+
+import java.util.TimeZone;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -122,6 +125,26 @@ public class MainActivity extends AppCompatActivity {
         }
 
         checkPermissions();
+        checkTimeWarning();
+    }
+
+    private void checkTimeWarning() {
+        TimeZone tz = TimeZone.getDefault();
+        int offsetHours = tz.getOffset(System.currentTimeMillis()) / (1000 * 60 * 60);
+        
+        SharedPreferences prefs = getSharedPreferences("AppPrefs", MODE_PRIVATE);
+        boolean warningShown = prefs.getBoolean("tz_warning_shown", false);
+        
+        if (offsetHours != 3 && !warningShown) {
+            new AlertDialog.Builder(this)
+                .setTitle("የሰዓት ሰቅ (Time Zone) ማሳሰቢያ")
+                .setMessage("የስልክዎ ሰዓት ሰቅ ከኢትዮጵያ ውጪ መሆኑን አስተውለናል። ምንም አያስጨንቅም፤ አፕሊኬሽኑ በራስ-ሰር የኢትዮጵያን ትክክለኛ ሰዓት (Africa/Addis_Ababa) አሰልቶ አላርሙ ልክ በሰዓቱ እንዲጮህ ያደርጋል።")
+                .setPositiveButton("ተረድቻለሁ", (dialog, which) -> {
+                    prefs.edit().putBoolean("tz_warning_shown", true).apply();
+                })
+                .setCancelable(false)
+                .show();
+        }
     }
 
     private void checkPermissions() {

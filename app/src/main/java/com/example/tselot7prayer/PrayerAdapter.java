@@ -119,7 +119,7 @@ public class PrayerAdapter extends RecyclerView.Adapter<PrayerAdapter.PrayerView
         String ethPeriod;
         if (hour >= 6 && hour < 12) ethPeriod = "ጠዋት";
         else if (hour >= 12 && hour < 18) ethPeriod = "ከሰዓት";
-        else if (hour >= 18 && hour <= 23) ethPeriod = "ምሽት";
+        else if (hour >= 18 && hour < 24) ethPeriod = "ምሽት";
         else ethPeriod = "ሌሊት";
         
         return String.format(Locale.getDefault(), "%d:%02d %s (%d:%02d %s)", westernH, minute, amPm, ethH, minute, ethPeriod);
