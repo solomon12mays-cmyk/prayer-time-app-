@@ -9,6 +9,7 @@ import android.util.Log;
 
 import java.util.Calendar;
 import java.util.List;
+import java.util.TimeZone;
 
 public class AlarmHelper {
     private static final String TAG = "AlarmHelper";
@@ -39,14 +40,19 @@ public class AlarmHelper {
         }
         PendingIntent pendingIntent = PendingIntent.getBroadcast(context, prayer.getId(), intent, flags);
 
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(System.currentTimeMillis());
+        // ተጠቃሚው የትኛውም ዓለም ላይ ቢሆን (የስልኩ ሰዓት ቢለያይም) አላርሙ ትክክለኛውን የኢትዮጵያን ሰዓት ጠብቆ እንዲጮህ
+        TimeZone ethiopiaTz = TimeZone.getTimeZone("Africa/Addis_Ababa");
+        Calendar calendar = Calendar.getInstance(ethiopiaTz);
+        long currentTime = System.currentTimeMillis();
+        calendar.setTimeInMillis(currentTime);
+        
         calendar.set(Calendar.HOUR_OF_DAY, prayer.getHour());
         calendar.set(Calendar.MINUTE, prayer.getMinute());
         calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
 
-        if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
-            // If time is in the past, schedule for tomorrow
+        if (calendar.getTimeInMillis() <= currentTime) {
+            // If time is in the past in Ethiopia, schedule for tomorrow
             calendar.add(Calendar.DAY_OF_YEAR, 1);
         }
 

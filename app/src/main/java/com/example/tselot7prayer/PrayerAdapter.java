@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class PrayerAdapter extends RecyclerView.Adapter<PrayerAdapter.PrayerViewHolder> {
     private List<Prayer> prayerList;
@@ -51,7 +52,7 @@ public class PrayerAdapter extends RecyclerView.Adapter<PrayerAdapter.PrayerView
         }
 
         holder.tvName.setText(baseName);
-        holder.tvTime.setText(formatTime(context, prayer.getHour(), prayer.getMinute()));
+        holder.tvTime.setText(formatTimeWithEthiopian(prayer.getHour(), prayer.getMinute()));
         holder.tvDescription.setText(prayer.getDescription());
         
         // Remove listener to prevent triggering on bind
@@ -66,7 +67,8 @@ public class PrayerAdapter extends RecyclerView.Adapter<PrayerAdapter.PrayerView
 
         holder.llTimeContainer.setOnClickListener(v -> {
             // ተጠቃሚው ለመሞከር እንዲመቸው (Testing) የTimePicker ሲከፈት ቀጥታ አሁን ባለው ሰዓት (Current Time) እንዲከፍት
-            Calendar c = Calendar.getInstance();
+            TimeZone ethiopiaTz = TimeZone.getTimeZone("Africa/Addis_Ababa");
+            Calendar c = Calendar.getInstance(ethiopiaTz);
             int currentHour = c.get(Calendar.HOUR_OF_DAY);
             int currentMinute = c.get(Calendar.MINUTE);
 
@@ -106,11 +108,21 @@ public class PrayerAdapter extends RecyclerView.Adapter<PrayerAdapter.PrayerView
         });
     }
 
-    private String formatTime(Context context, int hour, int minute) {
-        Calendar c = Calendar.getInstance();
-        c.set(Calendar.HOUR_OF_DAY, hour);
-        c.set(Calendar.MINUTE, minute);
-        return DateFormat.getTimeFormat(context).format(c.getTime());
+    private String formatTimeWithEthiopian(int hour, int minute) {
+        String amPm = hour >= 12 ? "PM" : "AM";
+        int westernH = hour % 12;
+        if (westernH == 0) westernH = 12;
+        
+        int ethH = (hour + 6) % 12;
+        if (ethH == 0) ethH = 12;
+        
+        String ethPeriod;
+        if (hour >= 6 && hour < 12) ethPeriod = "ጠዋት";
+        else if (hour >= 12 && hour < 18) ethPeriod = "ከሰዓት";
+        else if (hour >= 18 && hour <= 23) ethPeriod = "ምሽት";
+        else ethPeriod = "ሌሊት";
+        
+        return String.format(Locale.getDefault(), "%d:%02d %s (%d:%02d %s)", westernH, minute, amPm, ethH, minute, ethPeriod);
     }
 
     @Override
